@@ -1,0 +1,71 @@
+struct Iter<'a,T> {
+    next : Option<&'a Node<T>>,
+}
+
+struct Node<T> {
+    wert : T,
+    next : Option<Box<Node<T>>>,
+}
+    
+struct Stack<T> {
+    head : Option<Box<Node<T>>>,
+}
+
+
+
+impl<T> Stack<T> {
+    fn new() -> Self { 
+        Stack { head : None}
+    }
+
+    fn iter(&self) -> Iter<'_, T> {
+    Iter {
+        next : self.head.as_deref()
+        }
+    }
+    
+    fn push(&mut self, neuer_wert : T) {
+    let neuer_head = Box::new(Node{
+    wert : neuer_wert,
+    next : self.head.take(),
+    });
+    
+    self.head = Some(neuer_head);
+    }
+
+    fn pop(&mut self) {
+    let alter_head = self.head.take();
+    match alter_head {
+        None => {},
+        Some(knoten) => {self.head = knoten.next
+            }
+        }
+    }
+}
+
+
+impl<'a,T> Iterator for Iter<'a,T> {
+    type Item = &'a T;
+    fn next(&mut self) -> Option<Self::Item> {
+        self.next.map ( |node| { self.next = node.next.as_deref(); &node.wert })
+    }
+}
+    
+
+fn main() {
+    let mut bsp = Stack::new();
+    
+    for i in 1..99 {
+        bsp.push(i)
+    }
+    
+    for wert in bsp.iter() {
+        println!("Wert: {}", wert);
+    }
+    
+    bsp.pop();
+    
+    for wert in bsp.iter() {
+        println!("Wert: {}", wert);
+    }
+}
